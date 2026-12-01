@@ -9,12 +9,12 @@
   "signing_key_fingerprint": "A4DB 4DC1 7A30 FB56 427B  6F49 A405 8191 6E87 1361",
   "languages": ["en", "nl", "fr", "de", "es", "it"],
   "downloads": {
-    "mac_app_store": "https://apps.apple.com/app/id0000000000",
+    "mac_app_store": "https://apps.apple.com/app/ferry-camera-photo-import/id6831189899",
     "mac_dmg": "https://github.com/marijnvandevoorde/ferry/releases/download/v0.3.4/Ferry-0.3.4.dmg",
     "windows_msi": "https://github.com/marijnvandevoorde/ferry/releases/download/v0.3.4/Ferry_0.3.4_x64-setup.exe",
     "linux_appimage": "https://github.com/marijnvandevoorde/ferry/releases/download/v0.3.4/Ferry_0.3.4_amd64.AppImage",
     "linux_deb": "https://github.com/marijnvandevoorde/ferry/releases/download/v0.3.4/Ferry_0.3.4_amd64.deb",
     "cli": "https://github.com/marijnvandevoorde/ferry#command-line-macos-linux-windows"
   },
-  "placeholders": ["mac_app_store"]
+  "placeholders": []
 }
