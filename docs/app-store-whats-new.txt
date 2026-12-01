@@ -1,0 +1,3 @@
+• New app icon.
+• Fujifilm: when the camera answers too slowly, Ferry now closes the connection and shows the real error instead of failing on the next photo.
+• Canon and Nikon (experimental): better support for Canon EOS cameras and for files over 4 GB. The gallery says when a camera's support is experimental.

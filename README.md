@@ -9,8 +9,8 @@ See [compatibility](#compatibility) and the [roadmap](ROADMAP.md).
 
 ## Using it
 
-Download the DMG from [the website](https://ferry.small-victories.co), or install it with Homebrew:
-`brew install --cask marijnvandevoorde/ferry/ferry`.
+Get it from the [Mac App Store](https://apps.apple.com/app/ferry-camera-photo-import/id6831189899), download the DMG from
+[the website](https://ferry.small-victories.co), or install it with Homebrew: `brew install --cask marijnvandevoorde/ferry/ferry`.
 
 1. On the camera, turn on Wi-Fi the way you would for its phone app.
 2. On the Mac, join the camera's Wi-Fi network. Your Mac will be offline while connected.

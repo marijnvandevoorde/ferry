@@ -9,7 +9,8 @@
     scripts/app-store.py developer-id   create the Developer ID certificate and store it as GitHub secrets
     scripts/app-store.py upload-build   turn on App Store uploads and rerun the Mac job of the latest release
     scripts/app-store.py notes          set the App Review notes from docs/app-review-notes.txt (submit does this too)
-    scripts/app-store.py submit         attach the newest build to the version and submit it for review
+    scripts/app-store.py submit         start the next version if the last one is live, attach the newest build,
+                                        set What's New from docs/app-store-whats-new.txt and submit it for review
     scripts/app-store.py revoke-dev-certs SERIAL...   revoke the Apple Development certificates with these serial
                                                numbers (the release job's, made by automatic signing on each run)
 
@@ -82,12 +83,21 @@ def app_id():
     return api(f"apps?filter[bundleId]={BUNDLE_ID}")["data"][0]["id"]
 
 
-def editable_version():
-    versions = api(f"apps/{app_id()}/appStoreVersions?filter[platform]=MAC_OS"
-                   "&filter[appStoreState]=PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED,METADATA_REJECTED,READY_FOR_REVIEW"
-                   "&include=appStoreReviewDetail,build,appStoreVersionLocalizations")
+def editable_version(create=False):
+    query = (f"apps/{app_id()}/appStoreVersions?filter[platform]=MAC_OS"
+             "&filter[appStoreState]=PREPARE_FOR_SUBMISSION,DEVELOPER_REJECTED,REJECTED,METADATA_REJECTED,READY_FOR_REVIEW"
+             "&include=appStoreReviewDetail,build,appStoreVersionLocalizations")
+    versions = api(query)
+    if not versions["data"] and create:
+        # The previous version went live: start the next one. Apple copies the listing from the live version.
+        number = project_version()
+        api("appStoreVersions", "POST", {"data": {"type": "appStoreVersions",
+                                                  "attributes": {"platform": "MAC_OS", "versionString": number},
+                                                  "relationships": {"app": {"data": {"type": "apps", "id": app_id()}}}}})
+        print(f"created App Store version {number}")
+        versions = api(query)
     if not versions["data"]:
-        sys.exit("no version to edit: create one in App Store Connect")
+        sys.exit("no version to edit: run submit, or create one in App Store Connect")
     return versions["data"][0], versions.get("included", [])
 
 
@@ -148,6 +158,15 @@ def review_detail(attrs):
 def notes():
     review_detail({"notes": (ROOT / "docs/app-review-notes.txt").read_text().strip()})
     print("App Review notes set from docs/app-review-notes.txt")
+
+
+def whats_new(included):
+    """Sets "What's New in This Version" (required for every version after the first) from docs/app-store-whats-new.txt."""
+    text = (ROOT / "docs/app-store-whats-new.txt").read_text().strip()
+    for locale in (i for i in included if i["type"] == "appStoreVersionLocalizations"):
+        api(f"appStoreVersionLocalizations/{locale['id']}", "PATCH", {"data": {
+            "type": "appStoreVersionLocalizations", "id": locale["id"], "attributes": {"whatsNew": text}}})
+    print("What's New set from docs/app-store-whats-new.txt")
 
 
 def defaults(*args):
@@ -290,9 +309,13 @@ def upload_build():
           "Apple then processes it for 10 to 30 minutes")
 
 
+def project_version():
+    return re.search(r'MARKETING_VERSION: "([^"]+)"', (ROOT / "project.yml").read_text()).group(1)
+
+
 def match_project_version(version):
     """Renames the unsubmitted App Store version to the app's version in project.yml (the newest release)."""
-    number = re.search(r'MARKETING_VERSION: "([^"]+)"', (ROOT / "project.yml").read_text()).group(1)
+    number = project_version()
     if version["attributes"]["versionString"] != number:
         api(f"appStoreVersions/{version['id']}", "PATCH",
             {"data": {"type": "appStoreVersions", "id": version["id"], "attributes": {"versionString": number}}})
@@ -302,7 +325,7 @@ def match_project_version(version):
 
 
 def submit():
-    version, _ = editable_version()
+    version, included = editable_version(create=True)
     number = match_project_version(version)
     builds = api(f"builds?filter[app]={app_id()}&filter[preReleaseVersion.version]={number}"
                  "&filter[processingState]=VALID&sort=-uploadedDate&limit=1")["data"]
@@ -312,6 +335,8 @@ def submit():
     api(f"appStoreVersions/{version['id']}/relationships/build", "PATCH", {"data": {"type": "builds", "id": build["id"]}})
     print(f"attached build {build['attributes']['version']} to {number}")
     notes()
+    if len(api(f"apps/{app_id()}/appStoreVersions?filter[platform]=MAC_OS&limit=2")["data"]) > 1:  # not the first release
+        whats_new(included)
     status()
     if ask(f"Submit Ferry {number} for App Review? [y/N]").lower() != "y":
         return

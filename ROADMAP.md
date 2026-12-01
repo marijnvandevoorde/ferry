@@ -28,8 +28,8 @@ Fuji cameras from roughly 2014 to 2021 that work with *Camera Remote* over Wi-Fi
 
 ## ✅ v0.3: Mac app polish
 
-Done except the Mac App Store listing (#23): 0.3.1 (build 8) has been waiting for review since 2026-11-14.
-0.3.4 (build 12) is uploaded, to submit once 0.3.1 is through.
+In the [Mac App Store](https://apps.apple.com/app/ferry-camera-photo-import/id6831189899) since 2026-12-01 (0.3.1).
+0.3.4 (build 12) was submitted for review on 2026-12-01 and goes live automatically once approved.
 
 - Destinations: Apple Photos, or a folder with a date template
 - Hand-off to Lightroom Classic (auto-import folder) and Capture One (hot folder)
