@@ -32,23 +32,21 @@ photos.forEach((photo, i) => {
 
 const children = [];
 process.on("exit", () => children.forEach((c) => c.kill()));
-const ferry = spawn(exe, [], {
-  env: { ...process.env, FERRY_HOST: `127.0.0.1:${port}`, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${devtools}` },
-  stdio: "ignore",
-});
-children.push(ferry);
-ferry.on("exit", (code) => console.log(`Ferry exited (${code})`));
-console.log(`started ${exe} (pid ${ferry.pid})`);
-
-const page = await connect();
 const shots = [];
+let ferry, page;
 
-// 1. The connect screen, before there's a camera.
+// 1. The connect screen, as a user first sees it: no camera address given, Ferry looks for one by itself.
+await launch({});
 await until("!document.getElementById('connect').hidden && document.getElementById('connect-title').textContent.length > 0", "the connect screen");
 await sleep(3000);
+// Between attempts, not while Ferry is trying an address.
+await until("!document.getElementById('connect-subtitle').textContent.includes('Talking to')", "Ferry to stop trying an address");
 await shot("1-connect");
 
-console.log("connect screen done");
+// From here on Ferry talks to the mock camera.
+await quit();
+await launch({ FERRY_HOST: `127.0.0.1:${port}` });
+
 // The camera turns up: the gallery fills with thumbnails.
 const camera = spawn("python", ["-I", join(root, "scripts", "mock-cameras", "server.py"), "ricoh", String(port), card], {
   env: { ...process.env, MOCK_THUMBS: "1", MOCK_DELAY: "1.5" },
@@ -56,12 +54,15 @@ const camera = spawn("python", ["-I", join(root, "scripts", "mock-cameras", "ser
 });
 children.push(camera);
 await until(`document.querySelectorAll('#gallery img').length >= ${photos.length}`, "the gallery with thumbnails", 120);
+// Bigger thumbnails than the default, so the gallery fills the window.
+await run("(() => { const s = document.getElementById('thumb-size'); s.value = '230'; s.dispatchEvent(new Event('input')); })()");
 await sleep(2000);
 
 // 4. Settings, with the Pictures folder chosen.
 await run("document.getElementById('settings-button').click()");
 await run("document.getElementById('preset-pictures').click()");
 await until("document.getElementById('folder').value.length > 0", "the import folder");
+await run("document.activeElement.blur()");
 await sleep(1000);
 await shot("4-settings");
 await run("document.querySelector('#settings button[value=close]').click()");
@@ -78,11 +79,34 @@ await shot("2-gallery");
 // 3. An import in progress.
 await run("document.querySelectorAll('#gallery .cell.selected').forEach((c) => c.click())");
 await run("document.getElementById('import-new').click()");
-await until("!document.getElementById('progress').hidden && document.getElementById('progress').value > 0.2", "import progress", 120);
+await until("!document.getElementById('progress').hidden && document.getElementById('progress').value >= 0.4", "import progress", 120);
 await shot("3-import");
 
 console.log(`screenshots in ${out}: ${shots.join(", ")}`);
 process.exit(0);
+
+async function launch(env) {
+  ferry = spawn(exe, [], {
+    env: { ...process.env, ...env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${devtools}` },
+    stdio: "ignore",
+  });
+  children.push(ferry);
+  const pid = ferry.pid;
+  ferry.on("exit", (code) => console.log(`Ferry ${pid} exited (${code})`));
+  console.log(`started ${exe} (pid ${pid})`);
+  page = await connect();
+}
+
+// Ends Ferry with its sidecar and WebView2 processes, so the next start gets the DevTools port again.
+async function quit() {
+  spawnSync("taskkill", ["/PID", String(ferry.pid), "/T", "/F"], { stdio: "inherit" });
+  spawnSync("taskkill", ["/IM", "ferryctl.exe", "/F"], { stdio: "ignore" });
+  for (let i = 0; i < 30; i++) {
+    try { await fetch(`http://127.0.0.1:${devtools}/json`); } catch { return; }
+    await sleep(1000);
+  }
+  throw new Error("Ferry's DevTools port stayed open after quitting");
+}
 
 async function shot(name) {
   const file = join(out, `${name}.png`);
