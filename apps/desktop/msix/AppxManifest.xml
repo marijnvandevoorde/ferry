@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The MSIX package manifest for the Microsoft Store. scripts/build-msix.mjs fills in the {{...}} values:
+  the identity comes from Partner Center (docs/microsoft-store.md), the version from tauri.conf.json.
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop2="http://schemas.microsoft.com/appx/manifest/desktop/windows10/2"
+  IgnorableNamespaces="uap rescap desktop desktop2">
+
+  <Identity Name="{{IDENTITY_NAME}}" Publisher="{{PUBLISHER}}" Version="{{VERSION}}" ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>{{DISPLAY_NAME}}</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+    <Description>Import photos from your camera over Wi-Fi</Description>
+  </Properties>
+
+  <!-- Windows 10 2004 or later; WebView2 comes with Windows 11 and every supported Windows 10. -->
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <!-- The languages the app is translated into (src/i18n.ts); Partner Center offers a listing for each. -->
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="de-de" />
+    <Resource Language="es-es" />
+    <Resource Language="fr-fr" />
+    <Resource Language="it-it" />
+    <Resource Language="nl-nl" />
+  </Resources>
+
+  <Applications>
+    <Application Id="Ferry" Executable="Ferry.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="{{DISPLAY_NAME}}"
+        Description="Import photos from your camera over Wi-Fi"
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile
+          Wide310x150Logo="Assets\Wide310x150Logo.png"
+          Square71x71Logo="Assets\Square71x71Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png" />
+      </uap:VisualElements>
+      <Extensions>
+        <!-- Start at login. A packaged app can't use the Run registry key the autostart plugin writes, so
+             Windows lists this under Settings > Apps > Startup, off until the user turns it on. -->
+        <desktop:Extension Category="windows.startupTask" Executable="Ferry.exe" EntryPoint="Windows.FullTrustApplication">
+          <desktop:StartupTask TaskId="FerryStartup" Enabled="false" DisplayName="{{DISPLAY_NAME}}" />
+        </desktop:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+
+  <Extensions>
+    <!-- PC AutoSave: the camera broadcasts to UDP 51541/51542 and connects back on TCP 51541/51542
+         (Sources/FerryKit/AutoSave.swift). Every network type: Windows often files a home network as public. -->
+    <desktop2:Extension Category="windows.firewallRules">
+      <desktop2:FirewallRules Executable="ferryctl.exe">
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="all" LocalPortMin="51541" LocalPortMax="51542" />
+        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="all" LocalPortMin="51541" LocalPortMax="51542" />
+      </desktop2:FirewallRules>
+    </desktop2:Extension>
+  </Extensions>
+
+  <!-- runFullTrust: Ferry is a desktop app with a sidecar (ferryctl.exe) and runs netsh to join the camera's
+       Wi-Fi. The others say what it does: talk to cameras on the local network, reach an Immich server, and
+       the Bluetooth hand-off with newer Fujifilm cameras. -->
+  <Capabilities>
+    <Capability Name="internetClient" />
+    <Capability Name="privateNetworkClientServer" />
+    <rescap:Capability Name="runFullTrust" />
+    <DeviceCapability Name="bluetooth" />
+  </Capabilities>
+</Package>
