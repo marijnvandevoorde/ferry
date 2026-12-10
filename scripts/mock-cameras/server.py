@@ -2,12 +2,15 @@
 
 usage: python3 server.py olympus|ricoh|gopro|dlna PORT CARD_DIR
 CARD_DIR contains DCIM/<folder>/<files>, like a real card.
+MOCK_THUMBS=1 serves each photo as its own thumbnail (Ricoh); MOCK_DELAY=<seconds> waits that long before
+sending each file, so an import takes a while (for screenshots, apps/desktop/scripts/windows-screenshots.mjs).
 """
-import html, json, os, re, sys, urllib.parse
+import html, json, os, re, sys, time, urllib.parse
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 kind, port, card = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+thumbs, delay = os.environ.get("MOCK_THUMBS") == "1", float(os.environ.get("MOCK_DELAY", "0"))
 dcim = os.path.join(card, "DCIM")
 
 def fat(ts):
@@ -24,8 +27,9 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
-    def send_file(self, path):
+    def send_file(self, path, thumb=False):
         if not os.path.isfile(path): return self.send(404, b"not found")
+        if not thumb: time.sleep(delay)
         with open(path, "rb") as f: self.send(200, f.read(), "image/jpeg")
 
     def do_GET(self):
@@ -60,7 +64,7 @@ class Handler(BaseHTTPRequestHandler):
                     st = os.stat(path)
                     when = datetime.fromtimestamp(st.st_mtime, timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
                     return self.send(200, json.dumps({"errCode": 200, "size": st.st_size, "datetime": when}).encode(), "application/json")
-                if q.get("size") == ["thumb"]: return self.send(404, b"")
+                if q.get("size") == ["thumb"]: return self.send_file(path, thumb=True) if thumbs else self.send(404, b"")
                 return self.send_file(path)
         if kind == "gopro":
             if url.path == "/gopro/camera/info":
