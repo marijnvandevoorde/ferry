@@ -222,7 +222,8 @@ def by_hand(version):
                     "and submit it for review.")
     else:
         todo.append("Mac App Store: nothing uploaded, APP_STORE_UPLOAD isn't true.")
-    todo.append("Microsoft Store: not set up yet.")
+    todo.append(f"Microsoft Store: build the MSIX (gh workflow run msix.yml -R {REPO} --ref v{version}) and submit "
+                "it in Partner Center (docs/microsoft-store.md).")
     for line in todo:
         print(f"- {line}")
 
