@@ -22,7 +22,7 @@ What the manifest declares:
 | `runFullTrust` (restricted) | A desktop app: it starts `ferryctl.exe` and runs `netsh` to join the camera's Wi-Fi |
 | `internetClient`, `privateNetworkClientServer` | Cameras on the local network, an Immich server |
 | `bluetooth` | The Bluetooth hand-off with newer Fujifilm cameras |
-| Firewall rule for `ferryctl.exe`, TCP and UDP 51541–51542, private and domain networks | PC AutoSave: the camera calls the computer; without it Windows asks the first time |
+| Firewall rule for `ferryctl.exe`, TCP and UDP 51541–51542, every network type (public, private, domain) | PC AutoSave: the camera calls the computer; without it Windows asks the first time, and Windows often files a home network as public |
 | Start-up task, off by default | Start at login (see below) |
 | Windows 10 2004 (10.0.19041) or later, x64 | WebView2 comes with Windows 11 and every supported Windows 10 |
 | Languages en, de, es, fr, it, nl | The app's translations; Partner Center offers a listing for each |
@@ -124,14 +124,12 @@ Optionally run the Windows App Certification Kit (part of the Windows SDK) on a 
 
 Done by hand in Partner Center; CI only builds the package.
 
-1. **Test the Windows app on a real PC first** (#36): it has never run on real Windows hardware. Use the MSIX
-   registration above.
-2. **Reserve the name**: Partner Center > Apps and games > New product > **MSIX or PWA app** > "Ferry"
+1. **Reserve the name**: Partner Center > Apps and games > New product > **MSIX or PWA app** > "Ferry"
    (if taken: "Ferry – Camera Wi-Fi Import", the Mac App Store fallback).
-3. **Copy the identity** from Product identity into the four repository variables (above).
-4. **Build the MSIX**: `gh workflow run msix.yml --ref v<version>` (or by hand), download the artifact.
-5. **Start a submission** and fill in:
-   - **Pricing and availability**: Free (as on the Mac). Markets: the same as the Mac App Store. Visibility:
+2. **Copy the identity** from Product identity into the four repository variables (above).
+3. **Build the MSIX**: `gh workflow run msix.yml --ref v<version>` (or by hand), download the artifact.
+4. **Start a submission** and fill in:
+   - **Pricing and availability**: Free (as on the Mac). Markets: all markets. Visibility:
      public. No free trial, no sale.
    - **Properties**: category **Photo & video**; support info `https://github.com/marijnvandevoorde/ferry/issues`;
      website `https://ferry.small-victories.co`; privacy policy `https://ferry.small-victories.co/privacy/`.
@@ -144,7 +142,10 @@ Done by hand in Partner Center; CI only builds the package.
    - **Packages**: upload `Ferry_<version>_x64.msix`; device family Windows 10/11 Desktop only.
    - **Store listings**: English below; the other languages follow the site's translations (`site/i18n`).
    - **Submission options**: the justification for `runFullTrust` (below). Publishing: as soon as it passes.
-6. **Submit**. Certification usually takes one to three days.
+5. **Submit**. Certification usually takes one to three days.
+6. **Test on a real PC alongside the review** (#36): the Windows app has never run on real Windows hardware.
+   Use the MSIX registration above, and keep an eye on #36 before the listing gets traffic (no announcements
+   or links to the Store page until it passes).
 
 For later versions: release as usual, run `msix.yml` on the new tag, and start a new submission with only the
 package and "What's new" changed (`scripts/release.py` lists this under "left to do by hand").

@@ -60,11 +60,11 @@
 
   <Extensions>
     <!-- PC AutoSave: the camera broadcasts to UDP 51541/51542 and connects back on TCP 51541/51542
-         (Sources/FerryKit/AutoSave.swift). Home and work networks only, like the firewall prompt's default. -->
+         (Sources/FerryKit/AutoSave.swift). Every network type: Windows often files a home network as public. -->
     <desktop2:Extension Category="windows.firewallRules">
       <desktop2:FirewallRules Executable="ferryctl.exe">
-        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="domainAndPrivate" LocalPortMin="51541" LocalPortMax="51542" />
-        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="domainAndPrivate" LocalPortMin="51541" LocalPortMax="51542" />
+        <desktop2:Rule Direction="in" IPProtocol="TCP" Profile="all" LocalPortMin="51541" LocalPortMax="51542" />
+        <desktop2:Rule Direction="in" IPProtocol="UDP" Profile="all" LocalPortMin="51541" LocalPortMax="51542" />
       </desktop2:FirewallRules>
     </desktop2:Extension>
   </Extensions>
