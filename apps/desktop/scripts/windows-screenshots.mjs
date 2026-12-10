@@ -79,7 +79,7 @@ await shot("2-gallery");
 // 3. An import in progress.
 await run("document.querySelectorAll('#gallery .cell.selected').forEach((c) => c.click())");
 await run("document.getElementById('import-new').click()");
-await until("!document.getElementById('progress').hidden && document.getElementById('progress').value >= 0.4", "import progress", 120);
+await until("!document.getElementById('progress').hidden && /\\b[5-8] of \\d+/.test(document.getElementById('status').textContent)", "import progress", 120);
 await shot("3-import");
 
 console.log(`screenshots in ${out}: ${shots.join(", ")}`);
