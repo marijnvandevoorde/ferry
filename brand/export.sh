@@ -36,6 +36,17 @@ cp brand/derived/glyph.svg App/Assets.xcassets/MenuBarIcon.imageset/menubar.svg
 # Windows and Linux app.
 (cd apps/desktop && npx tauri icon "../../$FULL" -o src-tauri/icons >/dev/null && rm -rf src-tauri/icons/android src-tauri/icons/ios)
 
+# Microsoft Store package (MSIX) logos, at the exact sizes the manifest names. Tiles get the icon at two thirds
+# of their size, as Windows' own tiles do.
+MSIX=apps/desktop/msix/Assets
+size "$FULL" 44 "$MSIX/Square44x44Logo.png"
+size "$FULL" 50 "$MSIX/StoreLogo.png"
+for px in 71 150 310; do
+    magick "$FULL" -filter Lanczos -resize $((px * 2 / 3))x$((px * 2 / 3)) -background none -gravity center \
+        -extent ${px}x${px} "$MSIX/Square${px}x${px}Logo.png"
+done
+magick "$FULL" -filter Lanczos -resize 100x100 -background none -gravity center -extent 310x150 "$MSIX/Wide310x150Logo.png"
+
 # Site.
 for px in 32 64 192 512; do size "$FULL" $px "site/img/icon-$px.png"; done
 size "$WORK/touch.png" 180 site/img/icon-180.png
