@@ -65,7 +65,10 @@ Fuji's *PC AutoSave* lets the camera join your home network and send photos to t
   digiKam, darktable, Shotwell, Immich
 - Tray icon, start at login
 - ✅ GPG-signed AppImage and .deb
-- Microsoft Store (MSIX, which the Store signs; the Partner Center account is pending, #42) and winget
+- Microsoft Store (#42): Partner Center company account accepted 2026-12-10. The MSIX build (`msix.yml`, which the
+  Store signs) and the submission checklist are in [docs/microsoft-store.md](docs/microsoft-store.md); next: reserve
+  the name, set the identity variables, build and submit. Start at login in the packaged app still needs the
+  StartupTask API. winget comes with the Store listing (msstore source)
 
 ## Later: newer Fuji cameras
 
