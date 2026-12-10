@@ -198,9 +198,11 @@ package and "What's new" changed (`scripts/release.py` lists this under "left to
 > app is open source; the camera emulator used for testing is described at
 > https://github.com/marijnvandevoorde/ferry#building.
 
-**Screenshots**: 1–10 PNGs of the Windows app, at least 1366×768 (1920×1080 is best), taken on Windows: the
-connect screen, the gallery with imported photos marked, an import in progress, Settings. Same photos as the Mac
-screenshots (CC0, `scripts/app-store.py screenshots`).
+**Screenshots**: 1–10 PNGs of the Windows app, at least 1366×768. Take them on the GitHub runner:
+`gh workflow run msix.yml -R marijnvandevoorde/ferry --ref main -f screenshots=true` (artifact
+`windows-screenshots`; add `-f app_run=<run id>` to reuse an earlier run's build). It runs the real Windows app
+against a mock Ricoh GR III with the CC0 photos in `scripts/screenshot-photos` and captures the window at
+1920×1080: connect screen, gallery with imported photos marked, an import in progress, Settings.
 
 **Store logos** (optional, recommended): a 1:1 app tile icon of 300×300:
 `magick brand/icons/ferry-app-icon.png -resize 300x300 store-tile-300.png`.
