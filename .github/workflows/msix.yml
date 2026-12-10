@@ -14,6 +14,10 @@ on:
         description: Take the Store screenshots instead of building the package
         type: boolean
         default: false
+      app_run:
+        description: With screenshots, reuse the app built by this earlier run (its ferry-app artifact)
+        type: string
+        default: ''
 
 concurrency:
   group: msix-${{ github.ref }}
@@ -96,38 +100,92 @@ jobs:
           Remove-AppxPackage -Package $installed.PackageFullName
 
   # The app talks to a mock camera with the CC0 photos in scripts/screenshot-photos; the script clicks through the
-  # UI and captures the window (apps/desktop/scripts/windows-screenshots.mjs).
+  # UI over WebView2's DevTools port and captures the window (apps/desktop/scripts/windows-screenshots.mjs).
   screenshots:
     if: ${{ inputs.screenshots }}
     runs-on: windows-2025
     timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
     defaults:
       run:
         working-directory: apps/desktop
     steps:
       - uses: actions/checkout@v7
-      - uses: compnerd/gha-setup-swift@main
+      - if: inputs.app_run == ''
+        uses: compnerd/gha-setup-swift@main
         with:
           swift-version: swift-6.4.2-release
           swift-build: 6.4.2-RELEASE
-      - uses: actions/setup-node@v7
+      - if: inputs.app_run == ''
+        uses: actions/setup-node@v7
         with:
           node-version: 26
-      - uses: pnpm/action-setup@v6
+      - if: inputs.app_run == ''
+        uses: pnpm/action-setup@v6
         with:
           version: 12
-      - run: pnpm install
-      - run: pnpm run sidecar
+      - if: inputs.app_run == ''
+        run: pnpm install
+      - if: inputs.app_run == ''
+        run: pnpm run sidecar
+      # The release build, with WebView2's DevTools port open so the script can drive the UI.
       - name: Build the app
-        run: pnpm tauri build --no-bundle
+        if: inputs.app_run == ''
+        shell: bash
+        run: |
+          node -e '
+            const c = require("./src-tauri/tauri.conf.json");
+            const args = "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection --remote-debugging-port=9222";
+            const windows = c.app.windows.map((w) => ({ ...w, additionalBrowserArgs: args }));
+            require("fs").writeFileSync(process.env.RUNNER_TEMP + "/screenshots.conf.json", JSON.stringify({ app: { windows } }));'
+          pnpm tauri build --no-bundle --config "$RUNNER_TEMP/screenshots.conf.json"
+      - if: inputs.app_run == ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: ferry-app
+          path: |
+            apps/desktop/src-tauri/target/release/*.exe
+            apps/desktop/src-tauri/target/release/*.dll
+            apps/desktop/src-tauri/target/release/*.txt
+          retention-days: 3
+      - if: inputs.app_run != ''
+        uses: actions/download-artifact@v7
+        with:
+          name: ferry-app
+          path: apps/desktop/src-tauri/target/release
+          run-id: ${{ inputs.app_run }}
+          github-token: ${{ github.token }}
+      - if: inputs.app_run != ''
+        uses: actions/setup-node@v7
+        with:
+          node-version: 26
       - name: Screen at 1920x1080
         shell: pwsh
         run: |
           try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Warning "Set-DisplayResolution: $_" }
           Add-Type -AssemblyName System.Windows.Forms
-          [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          [System.Windows.Forms.Screen]::PrimaryScreen.Bounds | Format-List Width, Height
+          whoami
+          Get-Process explorer -ErrorAction SilentlyContinue | Format-Table Id, SessionId
+          [System.Diagnostics.Process]::GetCurrentProcess().SessionId
       - name: Take the screenshots
         run: node scripts/windows-screenshots.mjs "${{ runner.temp }}/screenshots"
+      - name: What was running
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-Process ferry, ferryctl, msedgewebview2, explorer -ErrorAction SilentlyContinue | Format-Table Name, Id, SessionId, MainWindowTitle
+          netstat -ano | Select-String ":9222"
+          Get-ChildItem -Recurse "$env:LOCALAPPDATA\io.github.fujiimport.desktop", "$env:APPDATA\io.github.fujiimport.desktop" -ErrorAction SilentlyContinue | Select-Object -First 40 FullName
+          Get-ChildItem -Recurse -Include *.log "$env:LOCALAPPDATA\io.github.fujiimport.desktop", "$env:APPDATA\io.github.fujiimport.desktop" -ErrorAction SilentlyContinue | ForEach-Object { "== $_"; Get-Content $_ -Tail 40 }
+          Add-Type -AssemblyName System.Drawing, System.Windows.Forms
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          [System.Drawing.Graphics]::FromImage($bmp).CopyFromScreen(0, 0, 0, 0, $bmp.Size)
+          New-Item -ItemType Directory -Force "${{ runner.temp }}/screenshots" | Out-Null
+          $bmp.Save("${{ runner.temp }}/screenshots/debug-screen.png")
       - uses: actions/upload-artifact@v7
         if: always()
         with:

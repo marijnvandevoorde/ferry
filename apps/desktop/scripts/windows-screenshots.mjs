@@ -37,6 +37,8 @@ const ferry = spawn(exe, [], {
   stdio: "ignore",
 });
 children.push(ferry);
+ferry.on("exit", (code) => console.log(`Ferry exited (${code})`));
+console.log(`started ${exe} (pid ${ferry.pid})`);
 
 const page = await connect();
 const shots = [];
@@ -46,6 +48,7 @@ await until("!document.getElementById('connect').hidden && document.getElementBy
 await sleep(3000);
 await shot("1-connect");
 
+console.log("connect screen done");
 // The camera turns up: the gallery fills with thumbnails.
 const camera = spawn("python", ["-I", join(root, "scripts", "mock-cameras", "server.py"), "ricoh", String(port), card], {
   env: { ...process.env, MOCK_THUMBS: "1", MOCK_DELAY: "1.5" },
