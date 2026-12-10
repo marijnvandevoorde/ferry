@@ -97,7 +97,7 @@ async function connect() {
   for (let i = 0; i < 120; i++) {
     try {
       const pages = await (await fetch(`http://127.0.0.1:${devtools}/json`)).json();
-      const target = pages.find((p) => p.type === "page");
+      const target = pages.find((p) => p.type === "page" && p.url.startsWith("http"));
       if (target) {
         const socket = new WebSocket(target.webSocketDebuggerUrl);
         await new Promise((ok, fail) => ((socket.onopen = ok), (socket.onerror = fail)));
@@ -127,7 +127,8 @@ async function run(expression) {
 
 async function until(expression, what, seconds = 60) {
   for (let i = 0; i < seconds * 2; i++) {
-    if (await run(`!!(${expression})`)) return;
+    // The page may still be loading: an exception counts as "not yet".
+    if (await run(`(() => { try { return !!(${expression}); } catch { return false; } })()`)) return;
     await sleep(500);
   }
   await shot(`failed-${what.replace(/\W+/g, "-")}`).catch(() => {});
