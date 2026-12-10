@@ -1,5 +1,5 @@
 // Windows: takes the Microsoft Store screenshots of the real app (docs/microsoft-store.md), on a PC or the
-// GitHub runner (.github/workflows/screenshots.yml).
+// GitHub runner (.github/workflows/msix.yml, screenshots=true).
 //   pnpm run sidecar && pnpm tauri build --no-bundle && node scripts/windows-screenshots.mjs <out dir>
 // The camera is the mock Ricoh GR III (scripts/mock-cameras/server.py) with the CC0 photos the Mac screenshots use
 // (scripts/screenshot-photos). The script starts the release build with WebView2's remote debugging on, clicks

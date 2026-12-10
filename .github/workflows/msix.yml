@@ -5,8 +5,15 @@ name: MSIX
 # The package identity comes from repository variables, copied from Partner Center > Product identity:
 # MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME and MSIX_DISPLAY_NAME.
 # The .msix is unsigned (the Store signs it) and kept as a workflow artifact for upload in Partner Center.
+# With screenshots=true it takes the Store screenshots instead (windows-screenshots artifact):
+#   gh workflow run msix.yml --ref main -f screenshots=true
 on:
   workflow_dispatch:
+    inputs:
+      screenshots:
+        description: Take the Store screenshots instead of building the package
+        type: boolean
+        default: false
 
 concurrency:
   group: msix-${{ github.ref }}
@@ -17,6 +24,7 @@ permissions:
 
 jobs:
   msix:
+    if: ${{ !inputs.screenshots }}
     runs-on: windows-2025
     timeout-minutes: 60
     env:
@@ -86,3 +94,43 @@ jobs:
           $installed | Format-List Name, Version, Publisher, InstallLocation
           Get-ChildItem $installed.InstallLocation | Format-Table Name, Length
           Remove-AppxPackage -Package $installed.PackageFullName
+
+  # The app talks to a mock camera with the CC0 photos in scripts/screenshot-photos; the script clicks through the
+  # UI and captures the window (apps/desktop/scripts/windows-screenshots.mjs).
+  screenshots:
+    if: ${{ inputs.screenshots }}
+    runs-on: windows-2025
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: apps/desktop
+    steps:
+      - uses: actions/checkout@v7
+      - uses: compnerd/gha-setup-swift@main
+        with:
+          swift-version: swift-6.4.2-release
+          swift-build: 6.4.2-RELEASE
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - uses: pnpm/action-setup@v6
+        with:
+          version: 12
+      - run: pnpm install
+      - run: pnpm run sidecar
+      - name: Build the app
+        run: pnpm tauri build --no-bundle
+      - name: Screen at 1920x1080
+        shell: pwsh
+        run: |
+          try { Set-DisplayResolution -Width 1920 -Height 1080 -Force } catch { Write-Warning "Set-DisplayResolution: $_" }
+          Add-Type -AssemblyName System.Windows.Forms
+          [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+      - name: Take the screenshots
+        run: node scripts/windows-screenshots.mjs "${{ runner.temp }}/screenshots"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: windows-screenshots
+          path: ${{ runner.temp }}/screenshots/*.png
+          retention-days: 14
