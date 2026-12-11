@@ -2,6 +2,8 @@
 //! All camera logic lives in ferryctl (FerryKit); see docs/adr/0001-windows-linux-app.md.
 
 mod bluetooth;
+#[cfg(windows)]
+mod webview2;
 mod wifi;
 
 use std::io::Write;
@@ -115,6 +117,8 @@ fn show_main_window(app: &AppHandle) {
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
+    #[cfg(windows)]
+    webview2::ensure();
     tauri::Builder::default()
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_dialog::init())

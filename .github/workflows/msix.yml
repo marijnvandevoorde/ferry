@@ -54,6 +54,13 @@ jobs:
         run: pnpm tauri build --no-bundle
       - name: Pack the MSIX
         run: node scripts/build-msix.mjs
+      - name: The WebView2 bootstrapper is signed by Microsoft
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature src-tauri/target/msix/package/MicrosoftEdgeWebview2Setup.exe
+          if ($sig.Status -ne "Valid" -or $sig.SignerCertificate.Subject -notmatch "O=Microsoft Corporation") {
+            throw "unexpected signature: $($sig.Status) $($sig.SignerCertificate.Subject)"
+          }
       - name: The packaged sidecar starts without Swift
         run: node scripts/check-sidecar.mjs src-tauri/target/msix/package
       - uses: actions/upload-artifact@v7

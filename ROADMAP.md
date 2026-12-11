@@ -68,7 +68,9 @@ Fuji's *PC AutoSave* lets the camera join your home network and send photos to t
 - Microsoft Store (#42): Partner Center company account accepted 2026-12-10. The MSIX build (`msix.yml`, which the
   Store signs) and the submission checklist are in [docs/microsoft-store.md](docs/microsoft-store.md); next: reserve
   the name, set the identity variables, build and submit. Start at login in the packaged app still needs the
-  StartupTask API. winget comes with the Store listing (msstore source)
+  StartupTask API. winget comes with the Store listing (msstore source). WebView2 on PCs without it: the MSIX
+  carries Microsoft's bootstrapper and the app runs it on start (needs a new submission after 0.3.4; test in
+  Windows Sandbox, docs/microsoft-store.md)
 
 ## Later: newer Fuji cameras
 

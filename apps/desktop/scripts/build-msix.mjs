@@ -40,6 +40,11 @@ const runtime = join(tauri, "binaries", "windows-runtime");
 if (!existsSync(runtime)) throw new Error(`${runtime} is missing: run pnpm run sidecar on Windows first`);
 for (const dll of readdirSync(runtime).filter((f) => f.toLowerCase().endsWith(".dll"))) copy(join(runtime, dll), dll);
 copy(join(tauri, "THIRD-PARTY-NOTICES.txt"), "THIRD-PARTY-NOTICES.txt");
+// Microsoft's WebView2 bootstrapper (the link Tauri's installers use): an MSIX can't install the runtime, so the
+// app runs this on first start when Windows lacks it (src-tauri/src/webview2.rs). msix.yml checks its signature.
+const bootstrapper = await fetch("https://go.microsoft.com/fwlink/p/?LinkId=2124703");
+if (!bootstrapper.ok) throw new Error(`downloading the WebView2 bootstrapper failed: HTTP ${bootstrapper.status}`);
+writeFileSync(join(stage, "MicrosoftEdgeWebview2Setup.exe"), Buffer.from(await bootstrapper.arrayBuffer()));
 for (const logo of readdirSync(join(app, "msix", "Assets"))) copy(join(app, "msix", "Assets", logo), join("Assets", logo));
 
 let manifest = readFileSync(join(app, "msix", "AppxManifest.xml"), "utf8");
