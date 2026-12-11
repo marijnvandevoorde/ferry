@@ -2,7 +2,7 @@ import FerryKit
 import Foundation
 
 /// Matches the apps' version; bumped with them on a release (docs/releasing.md).
-let version = "0.3.4"
+let version = "0.3.5"
 
 let usage = """
 usage: ferryctl [options] <command>
