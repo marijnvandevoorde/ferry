@@ -12,7 +12,7 @@ We have no certificate, and direct downloads stay unsigned (decided 2026-11-05).
 Tauri can't make an MSIX, so `apps/desktop/scripts/build-msix.mjs` does it with the Windows SDK's `makeappx`:
 it takes the release build (`ferry.exe` as `Ferry.exe`), the `ferryctl.exe` sidecar with its Swift and
 Visual C++ runtime DLLs, and the license notices (the same files the MSI installs), adds the logos in
-`apps/desktop/msix/Assets` and the manifest `apps/desktop/msix/AppxManifest.xml`, and packs
+`apps/desktop/msix/Assets`, Microsoft's WebView2 bootstrapper (below) and the manifest `apps/desktop/msix/AppxManifest.xml`, and packs
 `src-tauri/target/msix/Ferry_<version>_x64.msix`.
 
 What the manifest declares:
@@ -24,11 +24,18 @@ What the manifest declares:
 | `bluetooth` | The Bluetooth hand-off with newer Fujifilm cameras |
 | Firewall rule for `ferryctl.exe`, TCP and UDP 51541–51542, every network type (public, private, domain) | PC AutoSave: the camera calls the computer; without it Windows asks the first time, and Windows often files a home network as public |
 | Start-up task, off by default | Start at login (see below) |
-| Windows 10 2004 (10.0.19041) or later, x64 | WebView2 comes with Windows 11 and every supported Windows 10 |
+| Windows 10 2004 (10.0.19041) or later, x64 | What Tauri supports |
 | Languages en, de, es, fr, it, nl | The app's translations; Partner Center offers a listing for each |
 
 The version is `tauri.conf.json`'s plus `.0` (0.3.4 → 0.3.4.0): the Store wants four numbers ending in 0.
 The logos come from `brand/export.sh`.
+
+**WebView2.** Windows 11 has the WebView2 runtime, but some Windows 10 PCs (and Windows Sandbox) don't. The MSI
+and setup.exe install it while installing (Tauri's default `downloadBootstrapper`), but an MSIX can't run anything at
+install time, and the manifest can't depend on it either (`win32dependencies:ExternalDependency` only works through
+App Installer, not the Store). So the package carries Microsoft's bootstrapper, `MicrosoftEdgeWebview2Setup.exe`
+(2 MB, downloaded by `build-msix.mjs`, signature checked in `msix.yml`), and the app runs it on start when the runtime
+is missing (`src-tauri/src/webview2.rs`): Microsoft's installer window shows, downloads the runtime, and Ferry opens.
 
 **Known gap: start at login.** The autostart plugin writes the Run registry key, which a packaged app can't
 use (Windows keeps its registry writes private). The manifest declares a start-up task instead, so users can
@@ -117,6 +124,20 @@ Start Ferry from the Start menu. Remove it with `Get-AppxPackage *Ferry* | Remov
 - notifications appear (Tauri's notification plugin is untested in a packaged app);
 - Settings > Apps > Startup lists Ferry, and turning it on starts it at login;
 - after removal, nothing of Ferry is left in Start or Settings > Apps.
+
+**Without WebView2, in Windows Sandbox** (Windows 11 Pro; it has no WebView2 runtime). Copy the `.msix` from the
+`msix` artifact into the Sandbox, rename it to `.zip` and extract it to the desktop as `package`, then in an
+administrator PowerShell there:
+
+```powershell
+reg add HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
+Add-AppxPackage -Register C:\Users\WDAGUtilityAccount\Desktop\package\AppxManifest.xml
+```
+
+Start Ferry from the Start menu: Microsoft's "Installing Microsoft Edge WebView2 Runtime" window should appear, and
+Ferry's window after it. Then check that Settings > Apps lists "Microsoft Edge WebView2 Runtime", and that it stays
+after removing Ferry (it installed outside the package). Same check for the plain installers: run the MSI or
+setup.exe in a fresh Sandbox; they install WebView2 themselves.
 
 Optionally run the Windows App Certification Kit (part of the Windows SDK) on a signed copy, as the Store does.
 
