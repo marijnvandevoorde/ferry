@@ -1,8 +1,8 @@
 # Homebrew cask for the Mac app, from the notarized DMG. Published as Casks/ferry.rb in
 # github.com/marijnvandevoorde/homebrew-ferry: `brew install --cask marijnvandevoorde/ferry/ferry`.
 cask "ferry" do
-  version "0.3.4"
-  sha256 "7c5eb438192088ef72a7f46c8f13c4d83ae798ddd904fe3da1abfee3059be571"
+  version "0.3.5"
+  sha256 "b59f9ce7596a65da42c85f8bba59f749884ca2b5fcf321b5d0552d11eb8fccb4"
 
   url "https://github.com/marijnvandevoorde/ferry/releases/download/v#{version}/Ferry-#{version}.dmg"
   name "Ferry"
