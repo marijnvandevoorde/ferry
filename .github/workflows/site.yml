@@ -20,4 +20,4 @@ jobs:
       # wrangler is pinned by hand (Dependabot does not see npx); keep it at a release at least 3 days old.
       - name: Deploy to Cloudflare Pages
         if: github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && env.CLOUDFLARE_API_TOKEN != ''
-        run: npx --yes wrangler@4.160.0 pages deploy site/dist --project-name "$(python3 -c 'import json; print(json.load(open("site/site.json"))["cloudflare_project"])')" --branch main
+        run: npx --yes wrangler@4.173.1 pages deploy site/dist --project-name "$(python3 -c 'import json; print(json.load(open("site/site.json"))["cloudflare_project"])')" --branch main
