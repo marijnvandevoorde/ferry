@@ -28,8 +28,7 @@ Fuji cameras from roughly 2014 to 2021 that work with *Camera Remote* over Wi-Fi
 
 ## ✅ v0.3: Mac app polish
 
-In the [Mac App Store](https://apps.apple.com/app/ferry-camera-photo-import/id6831189899) since 2026-12-01 (0.3.1).
-0.3.4 (build 12) was submitted for review on 2026-12-01 and goes live automatically once approved.
+In the [Mac App Store](https://apps.apple.com/app/ferry-camera-photo-import/id6831189899) since 2026-12-01. 0.3.4 live since 2026-12-03.
 
 - Destinations: Apple Photos, or a folder with a date template
 - Hand-off to Lightroom Classic (auto-import folder) and Capture One (hot folder)
@@ -58,19 +57,15 @@ Fuji's *PC AutoSave* lets the camera join your home network and send photos to t
 ## v1.0: Windows and Linux app
 
 - ✅ Decide the GUI technology: Tauri with `ferryctl serve` as a sidecar ([ADR 0001](docs/adr/0001-windows-linux-app.md))
-- Windows and Linux app: connect, gallery, import (built in `apps/desktop`; waiting for a run on real Windows and Linux machines, #36, #37, #41).
-  Up to 0.3.3 the Windows installers' `ferryctl` couldn't start and the .deb missed `libcurl4`; fixed in 0.3.4 (#84, #83),
-  checked in CI and the release build, not yet on a real machine
+- Windows and Linux app: connect, gallery, import. Built in `apps/desktop`. Waiting for a run of the release installers
+  on real Windows and Linux machines (#36, #37, #41)
 - ✅ Destinations: Pictures folder (Windows Photos), Lightroom Classic, Photoshop Elements watched folders,
   digiKam, darktable, Shotwell, Immich
-- Tray icon, start at login
+- Tray icon, start at login: built, waiting for the same real-machine run (#41)
 - ✅ GPG-signed AppImage and .deb
-- Microsoft Store (#42): Partner Center company account accepted 2026-12-10. The MSIX build (`msix.yml`, which the
-  Store signs) and the submission checklist are in [docs/microsoft-store.md](docs/microsoft-store.md); next: reserve
-  the name, set the identity variables, build and submit. Start at login in the packaged app still needs the
-  StartupTask API. winget comes with the Store listing (msstore source). WebView2 on PCs without it: the MSIX
-  carries Microsoft's bootstrapper and the app runs it on start (needs a new submission after 0.3.4; test in
-  Windows Sandbox, docs/microsoft-store.md)
+- Microsoft Store (#42): "Ferry – Camera Wi-Fi Import" (9NL63Q1KFCCC) live since 2026-12-11, 0.3.5 with the WebView2
+  bootstrapper (#94) live by 2026-12-21. Build and checklist: [docs/microsoft-store.md](docs/microsoft-store.md). Open:
+  start at login in the packaged app needs the StartupTask API (#92). Test the WebView2 install in Windows Sandbox
 
 ## Later: newer Fuji cameras
 
@@ -78,7 +73,7 @@ Cameras from about 2022 onwards (X-T5, X-S20, X100VI, …) pair over Bluetooth a
 
 - Research the Bluetooth hand-off (needs testers with hardware)
 - The newer gallery protocol
-- Bluetooth pairing on macOS
+- Bluetooth pairing on macOS: built in b4bc964 (CoreBluetooth pairing, CoreWLAN join), needs a test on a real camera (#46)
 
 ## Later: other brands
 
@@ -86,7 +81,7 @@ Brands whose Wi-Fi transfer only works with a phone app.
 
 - Camera driver abstraction
 - Olympus / OM System, Ricoh GR, Sony (older "Send to Smartphone"), Panasonic Lumix, Canon and Nikon (PTP/IP), GoPro (Open GoPro)
-- Canon and Nikon over PTP/IP: built and tested against an emulator, marked experimental in the app; needs testers
+- Canon and Nikon over PTP/IP: built and tested against an emulator, marked experimental in the app. Needs testers
   with a real camera (#52). Not covered: Canon's EOS Utility pairing, Nikon SnapBridge (Bluetooth) pairing
 
 ## Signing and stores
