@@ -61,7 +61,7 @@ Fuji's *PC AutoSave* lets the camera join your home network and send photos to t
   on real Windows and Linux machines (#36, #37, #41)
 - ✅ Destinations: Pictures folder (Windows Photos), Lightroom Classic, Photoshop Elements watched folders,
   digiKam, darktable, Shotwell, Immich
-- Tray icon, start at login
+- Tray icon, start at login: built, waiting for the same real-machine run (#41)
 - ✅ GPG-signed AppImage and .deb
 - Microsoft Store (#42): "Ferry – Camera Wi-Fi Import" (9NL63Q1KFCCC) live since 2026-12-11, 0.3.5 with the WebView2
   bootstrapper (#94) live by 2026-12-21. Build and checklist: [docs/microsoft-store.md](docs/microsoft-store.md). Open:
@@ -73,7 +73,7 @@ Cameras from about 2022 onwards (X-T5, X-S20, X100VI, …) pair over Bluetooth a
 
 - Research the Bluetooth hand-off (needs testers with hardware)
 - The newer gallery protocol
-- Bluetooth pairing on macOS
+- Bluetooth pairing on macOS: built in b4bc964 (CoreBluetooth pairing, CoreWLAN join), needs a test on a real camera (#46)
 
 ## Later: other brands
 
