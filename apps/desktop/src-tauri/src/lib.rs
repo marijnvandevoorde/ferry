@@ -1,6 +1,7 @@
 //! The desktop shell: runs `ferryctl serve` as a sidecar and relays its JSON lines to the UI.
 //! All camera logic lives in ferryctl (FerryKit); see docs/adr/0001-windows-linux-app.md.
 
+mod autostart;
 mod bluetooth;
 #[cfg(windows)]
 mod webview2;
@@ -132,6 +133,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             send,
             log_dir,
+            autostart::autostart_enabled,
+            autostart::autostart_set,
             bluetooth::bluetooth_saved,
             bluetooth::bluetooth_scan,
             bluetooth::bluetooth_connect,
@@ -156,7 +159,7 @@ pub fn run() {
                 })
                 .build(app)?;
 
-            if std::env::args().any(|a| a == "--minimized") {
+            if autostart::launched_at_login() {
                 if let Some(window) = app.get_webview_window("main") {
                     let _ = window.hide();
                 }

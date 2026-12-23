@@ -37,10 +37,12 @@ App Installer, not the Store). So the package carries Microsoft's bootstrapper, 
 (2 MB, downloaded by `build-msix.mjs`, signature checked in `msix.yml`), and the app runs it on start when the runtime
 is missing (`src-tauri/src/webview2.rs`): Microsoft's installer window shows, downloads the runtime, and Ferry opens.
 
-**Known gap: start at login.** The autostart plugin writes the Run registry key, which a packaged app can't
-use (Windows keeps its registry writes private). The manifest declares a start-up task instead, so users can
-turn it on in Settings > Apps > Startup. The in-app switch still needs code that uses the StartupTask API in the
-packaged app; until then it shows "on" without effect there.
+**Start at login.** The autostart plugin writes the Run registry key, which a packaged app can't use (Windows
+keeps its registry writes private). The manifest declares a start-up task (`FerryStartup`) instead, and in the
+packaged app the Settings switch drives it through the StartupTask API (`src-tauri/src/autostart.rs`). A launch at
+login starts in the tray, like `--minimized` elsewhere. If the user turned Ferry off in Settings > Apps > Startup,
+or a policy blocks it, only Windows can turn it back on: the switch stays off and says where. The MSI, setup.exe,
+macOS and Linux keep the plugin.
 
 ## Package identity: repository variables
 
@@ -122,7 +124,9 @@ Start Ferry from the Start menu. Remove it with `Get-AppxPackage *Ferry* | Remov
 - PC AutoSave: registering and receiving photos, with no firewall prompt;
 - the Bluetooth hand-off and joining the camera's Wi-Fi (Windows 11 24H2 may ask for location access for Wi-Fi);
 - notifications appear (Tauri's notification plugin is untested in a packaged app);
-- Settings > Apps > Startup lists Ferry, and turning it on starts it at login;
+- start at login: the Settings switch turns on Ferry in Settings > Apps > Startup and back off; after a sign-in
+  Ferry runs in the tray with its window hidden; turned off in Settings > Apps > Startup, the switch stays off and
+  shows the hint;
 - after removal, nothing of Ferry is left in Start or Settings > Apps.
 
 **Without WebView2, in Windows Sandbox** (Windows 11 Pro; it has no WebView2 runtime). Copy the `.msix` from the
