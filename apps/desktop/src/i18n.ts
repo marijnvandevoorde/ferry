@@ -22,6 +22,12 @@ const strings: Record<string, Record<Lang, string>> = {
     it: "Ora puoi spegnere la fotocamera.",
     de: "Du kannst die Kamera jetzt ausschalten.",
     nl: "Je kunt de camera nu uitzetten." },
+  "Windows blocks this. Turn Ferry on in Settings > Apps > Startup.": {
+    fr: "Windows le bloque. Activez Ferry dans Paramètres > Applications > Démarrage.",
+    es: "Windows lo bloquea. Activa Ferry en Configuración > Aplicaciones > Inicio.",
+    it: "Windows lo blocca. Attiva Ferry in Impostazioni > App > Avvio.",
+    de: "Windows blockiert das. Schalte Ferry unter Einstellungen > Apps > Autostart ein.",
+    nl: "Windows blokkeert dit. Zet Ferry aan in Instellingen > Apps > Opstarten." },
   "Show the steps": { fr: "Afficher les étapes", es: "Mostrar los pasos", it: "Mostra i passaggi", de: "Schritte anzeigen", nl: "Stappen tonen" },
   "Join the camera's Wi-Fi network and Ferry connects by itself.": {
     fr: "Rejoignez le réseau Wi-Fi de l'appareil et Ferry se connecte tout seul.",

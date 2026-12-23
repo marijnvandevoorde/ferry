@@ -65,7 +65,8 @@ Fuji's *PC AutoSave* lets the camera join your home network and send photos to t
 - ✅ GPG-signed AppImage and .deb
 - Microsoft Store (#42): "Ferry – Camera Wi-Fi Import" (9NL63Q1KFCCC) live since 2026-12-11, 0.3.5 with the WebView2
   bootstrapper (#94) live by 2026-12-21. Build and checklist: [docs/microsoft-store.md](docs/microsoft-store.md). Open:
-  start at login in the packaged app needs the StartupTask API (#92). Test the WebView2 install in Windows Sandbox
+  start at login in the packaged app uses the StartupTask API (#92), untested on Windows. Test the WebView2 install
+  in Windows Sandbox
 
 ## Later: newer Fuji cameras
 

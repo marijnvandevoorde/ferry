@@ -1,7 +1,6 @@
 import { convertFileSrc, invoke } from "@tauri-apps/api/core";
 import { dirname, downloadDir, join, pictureDir } from "@tauri-apps/api/path";
 import { listen } from "@tauri-apps/api/event";
-import { disable as disableAutostart, enable as enableAutostart, isEnabled as autostartEnabled } from "@tauri-apps/plugin-autostart";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import { open as openPath } from "@tauri-apps/plugin-shell";
 import { lang, t, translatePage } from "./i18n";
@@ -565,7 +564,8 @@ function openSettings() {
   $<HTMLInputElement>("immich-server").value = settings.immichServer;
   $<HTMLInputElement>("immich-key").value = settings.immichKey;
   $<HTMLInputElement>("immich-album").value = settings.immichAlbum;
-  autostartEnabled().then((on) => ($<HTMLInputElement>("autostart").checked = on)).catch(() => {});
+  $("autostart-hint").textContent = "";
+  invoke<boolean>("autostart_enabled").then((on) => ($<HTMLInputElement>("autostart").checked = on)).catch(() => {});
   $<HTMLDialogElement>("settings").showModal();
 }
 
@@ -645,13 +645,22 @@ $("autosave").onchange = (e) => {
   $("autosave-status").textContent = "";
   send({ cmd: "autosave", enabled: settings.autoSave });
   // The camera can send photos any time: Ferry has to be running for that.
-  if (settings.autoSave) enableAutostart().then(() => ($<HTMLInputElement>("autostart").checked = true)).catch(() => {});
+  if (settings.autoSave) setAutostart(true);
 };
 if (settings.autoSave) send({ cmd: "autosave", enabled: true });
 $("immich-server").onchange = (e) => (settings.immichServer = (e.target as HTMLInputElement).value.trim());
 $("immich-key").onchange = (e) => (settings.immichKey = (e.target as HTMLInputElement).value.trim());
 $("immich-album").onchange = (e) => (settings.immichAlbum = (e.target as HTMLInputElement).value.trim());
-$("autostart").onchange = (e) => ((e.target as HTMLInputElement).checked ? enableAutostart() : disableAutostart());
+$("autostart").onchange = (e) => setAutostart((e.target as HTMLInputElement).checked);
+// The switch shows what took effect. In the Store app Windows can block start at login (Settings > Apps > Startup).
+function setAutostart(enabled: boolean) {
+  invoke<boolean>("autostart_set", { enabled })
+    .then((on) => {
+      $<HTMLInputElement>("autostart").checked = on;
+      $("autostart-hint").textContent = enabled && !on ? t("Windows blocks this. Turn Ferry on in Settings > Apps > Startup.") : "";
+    })
+    .catch(() => {});
+}
 $("settings").addEventListener("close", render);
 
 // MARK: - Bluetooth
