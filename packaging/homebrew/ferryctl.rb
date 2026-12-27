@@ -3,8 +3,8 @@
 class Ferryctl < Formula
   desc "Import photos from a camera over Wi-Fi (Fujifilm, Canon, GoPro and more)"
   homepage "https://ferry.small-victories.co"
-  url "https://github.com/marijnvandevoorde/ferry/archive/refs/tags/v0.3.5.tar.gz"
-  sha256 "772fe34993c65058d126d249a652b4471cdf7b4cc8ba6bdf167fb1ca2d860112"
+  url "https://github.com/marijnvandevoorde/ferry/archive/refs/tags/v0.3.6.tar.gz"
+  sha256 "1ee8c03b1d393533e423211a0716dffdd09e929ee8d0a92bb33ed63607a90843"
   license "MIT"
   head "https://github.com/marijnvandevoorde/ferry.git", branch: "main"
 
